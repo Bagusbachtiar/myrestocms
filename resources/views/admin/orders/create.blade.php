@@ -41,6 +41,21 @@
                 @csrf
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div class="md:col-span-2">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">Order Source *</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="flex items-center gap-3 border-2 rounded-xl px-4 py-3 cursor-pointer transition-all has-[:checked]:border-green-500 has-[:checked]:bg-green-50 border-gray-200">
+                                <input type="radio" name="order_source" value="whatsapp" {{ old('order_source') === 'whatsapp' ? 'checked' : '' }} class="accent-green-600">
+                                <span class="text-sm font-semibold text-gray-700">WhatsApp</span>
+                            </label>
+                            <label class="flex items-center gap-3 border-2 rounded-xl px-4 py-3 cursor-pointer transition-all has-[:checked]:border-gray-500 has-[:checked]:bg-gray-50 border-gray-200">
+                                <input type="radio" name="order_source" value="direct" {{ old('order_source') === 'direct' ? 'checked' : '' }} class="accent-gray-600">
+                                <span class="text-sm font-semibold text-gray-700">Direct / Walk-in</span>
+                            </label>
+                        </div>
+                        @error('order_source')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div class="md:col-span-2">
                         <label class="block text-sm font-semibold text-gray-700 mb-1.5">Customer *</label>
                         <select name="customer_id" required class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 @error('customer_id') border-red-400 @enderror">
                             <option value="">Select customer</option>

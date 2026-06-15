@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\CustomerController;
@@ -57,6 +58,12 @@ Route::prefix('cart')->group(function () {
     Route::delete('{id}', [CartController::class, 'remove'])->name('cart.remove');
 });
 Route::post('checkout', [CartController::class, 'checkout'])->name('checkout');
+
+// Payment routes (callback first to avoid route conflict with order_number binding)
+Route::post('payment/callback', [PaymentController::class, 'callback'])->name('payment.callback');
+Route::get('payment/{order:order_number}', [PaymentController::class, 'show'])->name('payment.show');
+Route::post('payment/{order:order_number}/initiate', [PaymentController::class, 'initiate'])->name('payment.initiate');
+Route::get('payment/{order:order_number}/status', [PaymentController::class, 'status'])->name('payment.status');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

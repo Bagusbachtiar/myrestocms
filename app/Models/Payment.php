@@ -9,12 +9,16 @@ class Payment extends Model
 {
     protected $fillable = [
         'order_id', 'amount', 'method', 'status',
-        'stripe_payment_intent_id', 'reference', 'notes', 'paid_at',
+        'channel_code', 'tripay_reference', 'pay_code', 'pay_url',
+        'checkout_url', 'qr_url', 'expired_time', 'instructions',
+        'reference', 'notes', 'paid_at',
     ];
 
     protected $casts = [
-        'amount'  => 'integer',
-        'paid_at' => 'datetime',
+        'amount'       => 'integer',
+        'expired_time' => 'integer',
+        'instructions' => 'array',
+        'paid_at'      => 'datetime',
     ];
 
     public function order(): BelongsTo

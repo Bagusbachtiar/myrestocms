@@ -13,13 +13,14 @@ class Order extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'customer_id', 'order_number', 'status',
+        'customer_id', 'order_number', 'status', 'order_source', 'viewed_at',
         'fulfillment_type', 'event_date', 'event_time', 'delivery_address', 'notes',
         'subtotal', 'delivery_fee', 'discount', 'total',
     ];
 
     protected $casts = [
         'event_date' => 'date',
+        'viewed_at'  => 'datetime',
     ];
 
     protected static function booted(): void

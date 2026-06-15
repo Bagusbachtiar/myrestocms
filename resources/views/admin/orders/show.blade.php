@@ -1,7 +1,17 @@
 @extends('admin.layout')
 
 @section('title', $order->order_number)
-@section('page-title', 'Order ' . $order->order_number)
+@section('page-title')
+<div class="flex items-center gap-3">
+    <a href="{{ route('admin.orders.index') }}" class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-600 transition-colors flex-shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+    </a>
+    <div class="leading-tight">
+        <div class="text-base font-bold text-gray-900">{{ $order->customer->name }}</div>
+        <div class="text-xs font-normal text-gray-400 mt-0.5">{{ $order->order_number }} &middot; {{ $order->created_at->format('d M Y, H:i') }}</div>
+    </div>
+</div>
+@endsection
 
 @section('content')
 
@@ -77,27 +87,68 @@ $c = $colors[$order->status] ?? 'gray';
         </div>
 
         {{-- Payment --}}
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-            <h2 class="font-bold text-gray-900 mb-4">Payment</h2>
-            @if($order->payment)
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500 capitalize">{{ str_replace('_', ' ', $order->payment->method) }}</p>
-                    @if($order->payment->paid_at)
-                    <p class="text-xs text-gray-400 mt-0.5">Paid {{ $order->payment->paid_at->format('d M Y H:i') }}</p>
-                    @endif
-                </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                <h2 class="font-bold text-gray-900">Payment</h2>
+                @if($order->payment)
                 @php
                 $pc = ['paid'=>'green','pending'=>'yellow','failed'=>'red','refunded'=>'blue'];
-                $p = $pc[$order->payment->status] ?? 'gray';
+                $p  = $pc[$order->payment->status] ?? 'gray';
                 @endphp
-                <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-{{ $p }}-100 text-{{ $p }}-700 capitalize">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-{{ $p }}-100 text-{{ $p }}-700 capitalize">
+                    @if($order->payment->status === 'pending')
+                    <span class="w-1.5 h-1.5 rounded-full bg-yellow-500 animate-pulse inline-block"></span>
+                    @endif
                     {{ $order->payment->status }}
                 </span>
+                @endif
             </div>
+            <div class="p-6">
+            @if($order->payment)
+                <dl class="space-y-3 text-sm">
+                    <div class="flex justify-between gap-2">
+                        <dt class="text-gray-400">Method</dt>
+                        <dd class="font-medium">
+                            {{ $order->payment->channel_code ?: ucwords(str_replace('_', ' ', $order->payment->method)) }}
+                        </dd>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <dt class="text-gray-400">Amount</dt>
+                        <dd class="font-semibold">Rp {{ number_format($order->payment->amount, 0, ',', '.') }}</dd>
+                    </div>
+                    @if($order->payment->paid_at)
+                    <div class="flex justify-between gap-2">
+                        <dt class="text-gray-400">Paid At</dt>
+                        <dd class="font-medium">{{ $order->payment->paid_at->format('d M Y H:i') }}</dd>
+                    </div>
+                    @endif
+                    @if($order->payment->pay_code)
+                    <div class="flex justify-between gap-2">
+                        <dt class="text-gray-400">VA / Pay Code</dt>
+                        <dd class="font-mono text-xs font-semibold tracking-wide">{{ $order->payment->pay_code }}</dd>
+                    </div>
+                    @endif
+                    @if($order->payment->reference)
+                    <div class="flex justify-between gap-2 pt-2 border-t border-gray-100">
+                        <dt class="text-gray-400">Ref / Token</dt>
+                        <dd class="font-mono text-xs text-gray-500 truncate max-w-[160px]" title="{{ $order->payment->reference }}">{{ $order->payment->reference }}</dd>
+                    </div>
+                    @endif
+                </dl>
+                <a href="{{ route('payment.show', $order->order_number) }}" target="_blank"
+                   class="mt-4 inline-flex items-center gap-1.5 text-xs text-orange-600 hover:underline">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    Open payment page
+                </a>
             @else
-            <p class="text-sm text-gray-400">No payment recorded yet.</p>
+                <p class="text-sm text-gray-400">No payment recorded yet.</p>
+                <a href="{{ route('payment.show', $order->order_number) }}" target="_blank"
+                   class="mt-3 inline-flex items-center gap-1.5 text-xs text-orange-600 hover:underline">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    Open payment page
+                </a>
             @endif
+            </div>
         </div>
 
         @if($order->notes)
@@ -150,24 +201,45 @@ $c = $colors[$order->status] ?? 'gray';
             </a>
         </div>
 
-        {{-- Event details --}}
+        {{-- Order details --}}
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-            <h2 class="font-bold text-gray-900 mb-4">Event Details</h2>
+            <h2 class="font-bold text-gray-900 mb-4">Order Details</h2>
             <dl class="space-y-3 text-sm">
+                <div class="flex justify-between items-center">
+                    <dt class="text-gray-500">Fulfillment</dt>
+                    <dd>
+                        @if($order->fulfillment_type === 'delivery')
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">
+                            🚚 Delivery
+                        </span>
+                        @else
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">
+                            🏪 Pickup
+                        </span>
+                        @endif
+                    </dd>
+                </div>
                 <div class="flex justify-between">
-                    <dt class="text-gray-500">Date</dt>
+                    <dt class="text-gray-500">Source</dt>
+                    <dd class="font-medium capitalize">
+                        @php $srcIcon = ['website'=>'🌐','whatsapp'=>'💬','direct'=>'🚶']; @endphp
+                        {{ ($srcIcon[$order->order_source] ?? '') }} {{ ucfirst($order->order_source) }}
+                    </dd>
+                </div>
+                <div class="flex justify-between">
+                    <dt class="text-gray-500">Event Date</dt>
                     <dd class="font-medium">{{ $order->event_date->format('d M Y') }}</dd>
                 </div>
                 @if($order->event_time)
                 <div class="flex justify-between">
-                    <dt class="text-gray-500">Time</dt>
+                    <dt class="text-gray-500">Event Time</dt>
                     <dd class="font-medium">{{ $order->event_time }}</dd>
                 </div>
                 @endif
                 @if($order->delivery_address)
-                <div class="flex justify-between">
-                    <dt class="text-gray-500">Delivery Address</dt>
-                    <dd class="font-medium text-right max-w-[150px]">{{ $order->delivery_address }}</dd>
+                <div class="flex justify-between gap-4">
+                    <dt class="text-gray-500 flex-shrink-0">Delivery Address</dt>
+                    <dd class="font-medium text-right">{{ $order->delivery_address }}</dd>
                 </div>
                 @endif
             </dl>

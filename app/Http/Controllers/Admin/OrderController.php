@@ -12,7 +12,7 @@ class OrderController extends Controller
 {
     public function index(Request $request)
     {
-        $orders = Order::with('customer')
+        $orders = Order::with(['customer', 'payment'])
             ->when($request->search, fn($q) => $q
                 ->where('order_number', 'like', "%{$request->search}%")
                 ->orWhereHas('customer', fn($q) => $q->where('name', 'like', "%{$request->search}%"))
@@ -22,7 +22,10 @@ class OrderController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return view('admin.orders.index', compact('orders'));
+        return response()
+            ->view('admin.orders.index', compact('orders'))
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate')
+            ->header('Pragma', 'no-cache');
     }
 
     public function create()
@@ -36,6 +39,7 @@ class OrderController extends Controller
     {
         $data = $request->validate([
             'customer_id'  => 'required|exists:customers,id',
+            'order_source' => 'required|in:whatsapp,direct',
             'event_date'   => 'required|date',
             'event_time'   => 'nullable|date_format:H:i',
             'notes'        => 'nullable|string',
@@ -49,6 +53,7 @@ class OrderController extends Controller
 
         $order = Order::create([
             'customer_id'  => $data['customer_id'],
+            'order_source' => $data['order_source'],
             'event_date'   => $data['event_date'],
             'event_time'   => $data['event_time'] ?? null,
             'notes'        => $data['notes'] ?? null,
@@ -84,6 +89,11 @@ class OrderController extends Controller
     public function show(Order $order)
     {
         $order->load(['customer', 'items.menuItem', 'payment']);
+
+        if (is_null($order->viewed_at)) {
+            $order->update(['viewed_at' => now()]);
+        }
+
         return view('admin.orders.show', compact('order'));
     }
 

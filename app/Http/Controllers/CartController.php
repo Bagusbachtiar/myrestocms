@@ -110,7 +110,7 @@ class CartController extends Controller
             'email'       => 'nullable|email|max:255',
             'fulfillment_type' => 'required|in:delivery,collect',
             'event_date'       => 'required|date|after:today',
-            'event_time'       => 'nullable|date_format:H:i',
+            'event_time'       => 'required|date_format:H:i',
             'delivery_address' => 'required_if:fulfillment_type,delivery|nullable|string|max:500',
             'notes'            => 'nullable|string',
         ]);
@@ -168,11 +168,12 @@ class CartController extends Controller
             'event_time'       => $request->event_time ?? null,
             'delivery_address' => $request->fulfillment_type === 'delivery' ? $request->delivery_address : null,
             'notes'            => $request->notes ?? null,
-            'subtotal'     => $subtotal,
-            'delivery_fee' => 0,
-            'discount'     => 0,
-            'total'        => $subtotal,
-            'status'       => 'pending',
+            'subtotal'         => $subtotal,
+            'delivery_fee'     => 0,
+            'discount'         => 0,
+            'total'            => $subtotal,
+            'status'           => 'pending',
+            'order_source'     => 'website',
         ]);
 
         foreach ($orderItems as $oi) {
@@ -184,6 +185,7 @@ class CartController extends Controller
         return response()->json([
             'success'      => true,
             'order_number' => $order->order_number,
+            'redirect_url' => route('payment.show', $order->order_number),
             'message'      => $skipped > 0
                 ? "Order placed! {$skipped} unavailable item(s) were removed."
                 : 'Order placed successfully!',
